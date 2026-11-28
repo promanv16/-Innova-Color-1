@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Innova Color · Simulador</title>
+<style>
+:root{color-scheme:light;--bg:#faf5f1;--card:#fff;--tx:#2a1d18;--mu:#7a675e;--ac:#9c3d54;--ac2:#f3dfe4;--bd:#e6d8d0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#191210;--card:#251b18;--tx:#f4e9e3;--mu:#b5a198;--ac:#e4849b;--ac2:#3a232a;--bd:#3d2e29}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#191210;--card:#251b18;--tx:#f4e9e3;--mu:#b5a198;--ac:#e4849b;--ac2:#3a232a;--bd:#3d2e29}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.app{max-width:440px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:0}h2{font-size:18px;margin:4px 0 6px}p{margin:0 0 10px}
+.mu{color:var(--mu);font-size:14px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.logo{font-weight:700;color:var(--ac)}
+.steps{display:flex;gap:4px;margin-bottom:14px}.steps i{flex:1;height:5px;border-radius:3px;background:var(--bd)}.steps i.on{background:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:12px}
+label{display:block;font-size:14px;margin:10px 0 4px}
+input[type=text],input[type=email]{width:100%;padding:11px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:8px 12px;border:1px solid var(--bd);border-radius:20px;background:var(--bg);color:var(--tx);font:inherit;font-size:14px;cursor:pointer}
+.chip.on{background:var(--ac2);border-color:var(--ac);color:var(--ac);font-weight:600}
+.btn{width:100%;padding:13px;border:0;border-radius:12px;background:var(--ac);color:#fff;font:inherit;font-weight:600;cursor:pointer;margin-top:8px}
+.btn:disabled{opacity:.4;cursor:default}.btn.s{background:var(--ac2);color:var(--ac)}
+.sw{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.sw button{aspect-ratio:1;border-radius:50%;border:3px solid transparent;cursor:pointer;outline:1px solid var(--bd)}
+.sw button.on{border-color:var(--ac)}
+.face{display:block;margin:0 auto;width:210px}
+.scan{position:relative;width:210px;margin:0 auto}
+.scan .ln{position:absolute;left:8%;right:8%;height:3px;background:var(--ac);box-shadow:0 0 10px var(--ac);top:5%;animation:mv 1.2s ease-in-out infinite alternate}
+@keyframes mv{to{top:92%}}
+.row{display:flex;gap:10px;align-items:center;margin:6px 0}
+.dot{width:34px;height:34px;border-radius:50%;flex:none;outline:1px solid var(--bd)}
+.lvl{border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:8px;cursor:pointer;background:var(--bg)}
+.lvl.on{border-color:var(--ac);background:var(--ac2)}.lvl b{display:flex;justify-content:space-between}
+.lvl ul{margin:6px 0 0;padding-left:18px;font-size:14px;color:var(--mu)}
+.cmp{position:relative;width:210px;margin:0 auto}.cmp svg{display:block;width:100%}
+.cmp .top2{position:absolute;inset:0}
+input[type=range]{width:100%;accent-color:var(--ac)}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:10px;background:var(--ac2);color:var(--ac);font-weight:600}
+.note{font-size:12px;color:var(--mu);text-align:center;margin-top:10px}
+.tl{border-left:2px solid var(--bd);margin-left:6px;padding-left:12px}.tl div{margin-bottom:8px;font-size:14px}.bub{padding:8px 12px;border-radius:12px;margin:6px 0;font-size:14px;background:var(--ac2)}.bub.u{background:var(--bg);border:1px solid var(--bd);text-align:right}
+</style></head><body>
+<div class="app">
+<div class="top"><div class="logo">● Innova Color</div><span class="tag">Simulador MVP</span></div>
+<div class="steps" id="st"></div>
+<div id="v"></div>
+<p class="note">Simulación académica del prototipo descrito en el informe del Grupo 2 (Negocios Inclusivos). El escaneo y la prueba RA son ilustrativos; no realizan análisis real de IA ni guardan datos.</p>
+</div>
+<script>
+const T=[
+["#F5E1D0","I","neutro"],["#EBCBA8","II","cálido"],["#D9A982","III","oliva"],["#C68E63","IV","cálido"],["#A8704A","IV","neutro"],
+["#8A5A3C","V","cálido"],["#6E4630","V","frío"],["#5A3825","VI","neutro"],["#432A1C","VI","cálido"],["#2F1D14","VI","frío"]];
+const L=[["Básico",95000,["App con escaneo facial","Prueba virtual en RA","Base formulada a tu tono exacto"]],
+["Intermedio",160000,["Todo lo del Básico","Kit de camuflaje: base, corrector de subtono y sellador","Asesoría virtual personalizada"]],
+["Avanzado",240000,["Todo lo del Intermedio","Suscripción trimestral de recarga","Recalibración automática del tono","Envío gratis"]]];
+const C=["Tez muy oscura","Vitíligo","Albinismo","Piel sensible"];
+const S={p:0,name:"",email:"",cond:[],ok:false,t:null,scanned:false,lv:1,camo:false,pct:50,seg:0,ord:false,chat:[],lm:""};
+const SG=["Consumidor final (B2C)","Salón / estudio (B2B)","Clínica / centro estético (B2B)"],P=[[95000,160000,240000],[500000,750000,1000000],[300000,450000,600000]];
+const Q=["¿Es seguro para mi piel?","¿Y si mi tono cambia?","¿Cómo usan mis datos?","¿Cuánto tarda mi pedido?"];
+const A=["Las fórmulas son hipoalergénicas, con pigmentos minerales y sin fragancias ni irritantes comunes. Aun así, haz una prueba en una zona pequeña y consulta a tu dermatólogo si tienes una condición activa.","Tu tono puede variar con el sol. Con el nivel Avanzado la app recalibra tu tono cada trimestre; en los otros puedes repetir el escaneo cuando quieras.","Solo con tu consentimiento informado (Ley 1581 de 2012). Tu imagen y perfil se usan para diagnosticar tu tono, y tienes derecho a consultarlos o pedir su eliminación.","Se produce bajo demanda a tu medida. El plazo exacto se definirá con el laboratorio maquilador durante el piloto."];
+const $=id=>document.getElementById(id);
+const cop=n=>"$"+n.toLocaleString("es-CO");
+function adj(h,k){let n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;const f=c=>Math.max(0,Math.min(255,Math.round(c+k)));return"#"+[f(r),f(g),f(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+function gray(h){let n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255,m=(r+g+b)/3;const f=c=>Math.round(c*.45+m*.55+14);return"#"+[f(r),f(g),f(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+function patches(){return S.cond.includes("Vitíligo")||S.cond.includes("Albinismo")}
+function face(skin,base,camo){const pat=patches();const pc=camo?base:adj(skin,55);
+return `<svg viewBox="0 0 210 260"><rect width="210" height="260" fill="none"/><ellipse cx="105" cy="130" rx="76" ry="102" fill="${base}"/>
+${pat?`<ellipse cx="72" cy="150" rx="17" ry="12" fill="${pc}"/><ellipse cx="140" cy="108" rx="12" ry="16" fill="${pc}"/><ellipse cx="105" cy="205" rx="20" ry="9" fill="${pc}"/>`:""}
+<ellipse cx="76" cy="115" rx="9" ry="5" fill="#2a1d18"/><ellipse cx="134" cy="115" rx="9" ry="5" fill="#2a1d18"/>
+<path d="M105 120v34q-9 6-2 9" stroke="${adj(base,-35)}" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M82 188q23 18 46 0" stroke="#8a2f45" stroke-width="6" fill="none" stroke-linecap="round"/></svg>`}
+function go(n){S.p=n;draw()}
+function draw(){
+$("st").innerHTML=[0,1,2,3,4].map(i=>`<i class="${i<=S.p?"on":""}"></i>`).join("");
+const v=$("v");let h="";
+if(S.p==0){h=`<div class="card"><span class="tag">Paso 1 · Registro</span><h2>Crea tu perfil</h2><p class="mu">Registro corto y seguro. Cuéntanos lo que necesitamos para cuidar tu piel.</p>
+<label>Nombre</label><input type="text" id="nm" value="${S.name}" placeholder="Tu nombre">
+<label>Correo electrónico</label><input type="email" id="em" value="${S.email}" placeholder="tu@correo.com">
+<label>Necesidades de tu piel (puedes elegir varias)</label><div class="chips">${C.map(c=>`<button class="chip ${S.cond.includes(c)?"on":""}" onclick="tg('${c}')">${c}</button>`).join("")}</div>
+<label style="display:flex;gap:8px;align-items:flex-start;margin-top:14px"><input type="checkbox" id="ck" ${S.ok?"checked":""}> <span class="mu">Autorizo el tratamiento de mi imagen facial y perfil cutáneo según la Ley 1581 de 2012 (consentimiento informado y habeas data).</span></label>
+<button class="btn" id="b0" onclick="reg()">Continuar al escaneo</button></div>`}
+if(S.p==1){h=`<div class="card"><span class="tag">Paso 1 · Captura biométrica</span><h2>Escaneo facial guiado</h2>
+<p class="mu">Ubícate frente a una luz suave y natural, sin contraluz, con el rostro centrado. En esta demo, elige el tono más parecido al tuyo: simula la lectura de la cámara.</p>
+<div class="scan" id="sc">${face(S.t?T[S.t][0]:"#C68E63",S.t?T[S.t][0]:"#C68E63",false).replace(/<ellipse cx="72"[\s\S]*?<ellipse cx="105" cy="205"[^>]*>/,"")}<div class="ln" id="ln" style="display:none"></div></div>
+<div class="sw" style="margin:12px 0">${T.map((t,i)=>`<button class="${S.t===i?"on":""}" style="background:${t[0]}" onclick="S.t=${i};draw()" aria-label="Tono ${i+1}"></button>`).join("")}</div>
+<input type="file" accept="image/*" id="sf" hidden onchange="selfie(this)"><button class="btn s" onclick="$('sf').click()">📷 Usar una selfie (se procesa solo en tu dispositivo)</button><p class="mu" style="margin-top:8px">${S.lm}</p><button class="btn" id="b1" ${S.t===null?"disabled":""} onclick="scan()">Iniciar escaneo</button></div>`}
+if(S.p==2){const t=T[S.t],k=Math.floor(S.t*7+31);h=`<div class="card"><span class="tag">Paso 2 · Diagnóstico por IA</span><h2>${S.name?S.name.split(" ")[0]+", este":"Este"} es tu perfil cromático</h2>
+<div class="row"><div class="dot" style="background:${t[0]};width:56px;height:56px"></div><div><b>Fototipo Fitzpatrick ${t[1]}</b><br><span class="mu">Subtono ${t[2]} · Código IC-${k}</span></div></div>
+<p class="mu" style="margin-top:10px">Lectura por zonas del rostro (la IA detecta variaciones de pigmentación):</p>
+${[["Frente",3],["Mejillas",-4],["Mentón",-8]].map(z=>`<div class="row"><div class="dot" style="background:${adj(t[0],z[1])}"></div><span>${z[0]}</span><span class="mu" style="margin-left:auto">${adj(t[0],z[1]).toUpperCase()}</span></div>`).join("")}
+${patches()?`<div class="row"><div class="dot" style="background:${adj(t[0],55)}"></div><span>Zonas despigmentadas</span><span class="mu" style="margin-left:auto">3 detectadas</span></div>`:""}
+<p class="mu" style="margin-top:8px">Tu paleta sugerida:</p><div class="row">${[["Base",2],["Corrector de subtono",t[2]=="cálido"?-14:t[2]=="frío"?14:6],["Sellador",-6]].map(z=>`<div style="text-align:center;flex:1"><div class="dot" style="background:${adj(t[0],z[1])};margin:0 auto 4px"></div><span class="mu" style="font-size:12px">${z[0]}</span></div>`).join("")}</div><p class="mu" style="margin-top:8px">Sin acabado cenizo: la fórmula se ajusta a tu subtono, no a un tono de catálogo.</p>
+<button class="btn" onclick="go(3)">Probar en realidad aumentada</button></div>`}
+if(S.p==3){const t=T[S.t],fm=adj(t[0],2);h=`<div class="card"><span class="tag">Paso 3 · Prueba virtual RA</span><h2>Compara antes de decidir</h2>
+<p class="mu">Desliza para ver una base de catálogo (subtono grisáceo) frente a tu fórmula Innova Color.</p>
+<div class="cmp">${face(t[0],gray(t[0]),false)}<div class="top2" id="tp" style="clip-path:inset(0 ${100-S.pct}% 0 0)">${face(t[0],fm,S.camo)}</div></div>
+<input type="range" min="0" max="100" value="${S.pct}" oninput="S.pct=+this.value;$('tp').style.clipPath='inset(0 '+(100-S.pct)+'% 0 0)'">
+<div class="row mu" style="justify-content:space-between;margin:0"><span>◀ Innova Color</span><span>Catálogo ▶</span></div>
+${patches()?`<button class="btn s" onclick="S.camo=!S.camo;draw()">${S.camo?"Quitar":"Aplicar"} técnica de camuflaje</button>`:""}
+<button class="btn" onclick="go(4)">Ver mi asesoría</button></div>`}
+if(S.p==4){const l=L[S.lv],pr=i=>P[S.seg][i];h=`<div class="card"><span class="tag">Pasos 4 y 5 · Asesoría y seguimiento</span><h2>Elige tu nivel de personalización</h2>
+<div class="chips" style="margin-bottom:10px">${SG.map((s,i)=>`<button class="chip ${S.seg===i?"on":""}" onclick="S.seg=${i};draw()">${s}</button>`).join("")}</div>${L.map((x,i)=>`<div class="lvl ${S.lv===i?"on":""}" onclick="S.lv=${i};draw()"><b><span>${x[0]}</span><span>${cop(pr(i))}</span></b><ul>${x[2].map(y=>`<li>${y}</li>`).join("")}</ul></div>`).join("")}
+<p class="mu">Fórmula hipoalergénica con pigmentos minerales, sin fragancias, en envase recargable. Precios propuestos en COP, por validar en el piloto.${S.seg?" Incluye licencia de software IA/RA y kit profesional de inventario.":""}</p></div>
+<div class="card"><h2>Resumen de tu perfil</h2><div class="row"><div class="dot" style="background:${T[S.t][0]}"></div><div><b>${S.name||"Usuaria"}</b><br><span class="mu">Fototipo ${T[S.t][1]} · subtono ${T[S.t][2]}${S.cond.length?" · "+S.cond.join(", "):""}</span></div></div>
+<div class="row"><span>Kit ${l[0]}</span><b style="margin-left:auto">${cop(pr(S.lv))}</b></div>
+<p class="mu" style="margin-top:8px">Seguimiento posventa:</p>
+<div class="tl"><div>① Pedido confirmado en la plataforma o punto aliado</div><div>② Producción bajo demanda a tu medida</div><div>③ Entrega con seguimiento del envío</div><div>④ Recalibración del tono ante cambios por el sol${S.lv==2?" (automática)":""}</div></div>
+${S.ord?`<div style="margin-top:10px"><b>✅ Pedido IC-${S.t*7+31}${S.lv}${S.seg} confirmado</b><div style="height:6px;border-radius:3px;background:var(--bd);margin:10px 0"><div style="height:6px;border-radius:3px;background:var(--ac);width:25%"></div></div><p class="mu">Etapa 1 de 4: pedido confirmado. Tu fórmula pasa a producción a tu medida.</p><span class="tag">ODS 3</span> <span class="tag">ODS 5</span> <span class="tag">ODS 9</span> <span class="tag">ODS 10</span></div>`:`<button class="btn" onclick="S.ord=true;draw()">Simular compra (pago seguro)</button>`}
+<button class="btn s" onclick="Object.assign(S,{p:0,name:'',email:'',cond:[],ok:false,t:null,lv:1,camo:false,pct:50,seg:0,ord:false,chat:[],lm:''});draw()">Reiniciar simulador</button></div>
+<div class="card"><h2>💬 Asistente Innova</h2><p class="mu">Pregúntame lo que quieras sobre tu pedido.</p>${S.chat.map(m=>`<div class="bub ${m[0]}">${m[1]}</div>`).join("")}<div class="chips" style="margin-top:8px">${Q.map((q,i)=>`<button class="chip" onclick="ask(${i})">${q}</button>`).join("")}</div></div>`}
+v.innerHTML=h;
+if(S.p==0){$("ck").onchange=chk;$("nm").oninput=chk;$("em").oninput=chk;chk()}
+}
+function tg(c){save();const i=S.cond.indexOf(c);i<0?S.cond.push(c):S.cond.splice(i,1);draw()}
+function save(){if($("nm")){S.name=$("nm").value;S.email=$("em").value;S.ok=$("ck").checked}}
+function chk(){save();$("b0").disabled=!(S.name.trim()&&/\S+@\S+/.test(S.email)&&S.ok)}
+function reg(){save();go(1)}
+function ask(i){S.chat.push(["u",Q[i]],["b",A[i]]);draw()}
+function selfie(i){const f=i.files[0];if(!f)return;const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=40;const x=c.getContext("2d"),s=Math.min(im.width,im.height)*.3;x.drawImage(im,im.width/2-s/2,im.height/2-s/2,s,s,0,0,40,40);const d=x.getImageData(0,0,40,40).data;let r=0,g=0,b=0;for(let k=0;k<d.length;k+=4){r+=d[k];g+=d[k+1];b+=d[k+2]}const n=d.length/4;r/=n;g/=n;b/=n;const br=(r+g+b)/3;let bi=0,bd=1e9;T.forEach((t,j)=>{const q=parseInt(t[0].slice(1),16),e=(r-(q>>16))**2+(g-(q>>8&255))**2+(b-(q&255))**2;if(e<bd){bd=e;bi=j}});S.t=bi;S.lm=(br<70?"Luz baja: busca más luz para mayor precisión. ":br>215?"Luz muy fuerte: evita el brillo directo. ":"Luz adecuada. ")+"Tono estimado desde tu selfie (aproximado); puedes corregirlo en la paleta.";draw()};im.src=fr.result};fr.readAsDataURL(f)}
+function scan(){$("ln").style.display="block";$("b1").disabled=true;$("b1").textContent="Analizando tono y subtono…";setTimeout(()=>go(2),2400)}
+draw();
+</script></body></html>
